@@ -3,11 +3,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Rep Ledger | Hevy Labs starter",
-    template: "%s | Rep Ledger",
+    default: "Coach Agent | Approved routine improvements",
+    template: "%s | Coach Agent",
   },
   description:
-    "A privacy-first starter for building thoughtful tools with your Hevy training data.",
+    "A coaching assistant concept that proposes routine changes for review and approval.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

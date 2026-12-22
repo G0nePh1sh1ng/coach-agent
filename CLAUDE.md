@@ -1,5 +1,13 @@
 # Project guide
 
+## Product direction
+
+Coach Agent is a concept for proposing routine changes as a diff. The athlete
+must explicitly approve a specific proposal before any Hevy write. This
+repository is scaffolding only; do not implement AI advice or routine writes
+until explicitly requested. Never write on a background schedule or treat an
+ambiguous action as approval.
+
 ## Stack and commands
 
 - Next.js App Router, React, strict TypeScript, Tailwind CSS, pnpm
