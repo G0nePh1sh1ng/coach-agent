@@ -1,55 +1,36 @@
-# Coach Agent product spec
+﻿# Coach Agent product spec
 
 ## Status
-
-Scaffolding only. Routine analysis, proposals, and Hevy writes are planned, not
-implemented.
+Explainable training analysis and approved routine changes.
 
 ## User
-
-An athlete who wants help reviewing their training routine but expects to stay
-in control of every change.
+TBD.
 
 ## Core flow
-
-1. Connect Hevy with the minimum approved read access.
-2. Review training context and request a routine proposal.
-3. Inspect a before-and-after diff, rationale, and any uncertainty.
-4. Explicitly approve one specific proposal.
-5. Apply only that approved change through a confirmed Hevy write capability
-   and show the result.
+TBD.
 
 ## Must-have features
+- Run read-only SQL on user training data.
+- Show every query and result.
+- Propose routine changes as a diff.
+- Write to Hevy only after approval.
 
-- Suggestions grounded in visible workout and routine context.
-- A complete, understandable diff with rationale and reversibility notes.
-- No writes until a distinct, informed approval for the exact proposed change.
-- Confirmation of what changed, and useful error handling if applying it fails.
-- Clear controls to reject a proposal, disconnect, and delete retained data.
-- Advice framed as optional general training information, not medical care.
+## Hevy data needed
+Training history and routine data for reads; write scope TBD.
 
-## Hevy scopes needed
-
-The concept needs read access to workouts and the current routine, plus
-permission to create or update a routine after approval. The published API spec
-does not establish routine read/write endpoints or OAuth scope names. Verify
-that these capabilities exist and their exact minimum scopes in current
-official Hevy documentation before configuring an app; do not request write
-access unless explicitly supported.
+## Privacy
+- Minimize collected and stored data.
+- Provide clear access, retention, disconnect and deletion behavior.
+- Do not sell or share Hevy training data outside stated purposes.
+- Use Hevy login and exact read/write permissions once confirmed.
 
 ## Out of scope
-
-- Applying changes without an explicit user approval action.
-- Automatically changing a routine on a schedule.
-- Medical diagnosis, guaranteed results, or replacing a qualified coach.
-- Using Hevy data to train or fine-tune AI models.
-- Implementing proposals or routine writes in this scaffold.
+- App feature implementation in this scaffold.
+- Unknown OAuth URLs, scopes or rate limits.
+- Hevy writes unless the concept explicitly requires approval and they are added later.
 
 ## Open questions
+- TBD.
+- Exact OAuth URLs and scopes: TBD.
+- Numeric rate limits: TBD.
 
-- Which routine fields can the current Hevy API read and update?
-- How should proposals account for injuries, equipment, and user constraints?
-- What review, undo, and conflict-handling behavior is possible with the API?
-- Which AI provider and data-retention terms are acceptable?
-- What exact Hevy OAuth scopes are available for workout/routine read and write?
-- How does the one-app-per-developer Labs rule affect the competition plan?
