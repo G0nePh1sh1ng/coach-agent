@@ -1,12 +1,10 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Coach Agent | AI and agents",
-    template: "%s | Coach Agent",
-  },
-  description: "Read-only SQL for training data, visible queries and results, and routine diffs that require approval before Hevy writes.",
+  title: { default: "Coach Agent", template: "%s | Coach Agent" },
+  description:
+    "A coach that queries your Hevy log in front of you, and changes a routine only after you approve it.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -16,4 +14,3 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
-

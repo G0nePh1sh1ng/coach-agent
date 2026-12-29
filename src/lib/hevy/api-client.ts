@@ -1,11 +1,26 @@
 import "server-only";
 import { getHevyApiBaseUrl } from "./config";
-import type { PaginatedWorkoutEvents, WorkoutEvent, WorkoutEventsSync } from "./types";
+import type {
+  HevyExerciseTemplate,
+  HevyRoutine,
+  PaginatedWorkoutEvents,
+  WorkoutEvent,
+  WorkoutEventsSync,
+} from "./types";
+
+/** What Hevy's update call accepts. It replaces the whole routine. */
+export interface RoutineUpdate {
+  title: string;
+  folder_id?: number | null;
+  exercises: Array<Omit<HevyRoutine["exercises"][number], "title">>;
+}
 
 const WORKOUT_EVENTS_PATH = "/v1/workouts/events";
 const WORKOUT_EVENTS_PAGE_SIZE = 10;
 const DEFAULT_SINCE = "1970-01-01T00:00:00Z";
 const DEFAULT_MAX_RETRIES = 3;
+/** Quick enough for a long history, gentle on the limit every user shares. */
+const PARALLEL_PAGES = 4;
 
 export class HevyApiError extends Error {
   constructor(
@@ -50,12 +65,18 @@ export async function syncWorkoutEvents(
   const firstPage = await getWorkoutEventsPage(accessToken, { since, page: 1 });
   const events = [...firstPage.events];
 
-  for (let page = 2; page <= firstPage.page_count; page += 1) {
-    const result = await getWorkoutEventsPage(accessToken, { since, page });
-    if (result.page !== page || result.page_count !== firstPage.page_count) {
+  for (let page = 2; page <= firstPage.page_count; page += PARALLEL_PAGES) {
+    const pages = Array.from(
+      { length: Math.min(PARALLEL_PAGES, firstPage.page_count - page + 1) },
+      (_, offset) => page + offset,
+    );
+    const results = await Promise.all(
+      pages.map((number) => getWorkoutEventsPage(accessToken, { since, page: number })),
+    );
+    if (results.some((result) => result.page_count !== firstPage.page_count)) {
       throw new Error("Hevy workout events pagination changed during sync.");
     }
-    events.push(...result.events);
+    events.push(...results.flatMap((result) => result.events));
   }
 
   return {
@@ -64,7 +85,119 @@ export async function syncWorkoutEvents(
   };
 }
 
-async function requestJson<T>(url: URL, accessToken: string): Promise<T> {
+export async function getExerciseTemplates(
+  accessToken: string,
+): Promise<HevyExerciseTemplate[]> {
+  const first = await getTemplatePage(accessToken, 1);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, first.pageCount - 1) }, (_, index) =>
+      getTemplatePage(accessToken, index + 2),
+    ),
+  );
+  return [first, ...rest].flatMap((page) => page.templates);
+}
+
+async function getTemplatePage(
+  accessToken: string,
+  page: number,
+): Promise<{ pageCount: number; templates: HevyExerciseTemplate[] }> {
+  const url = new URL(
+    "v1/exercise_templates",
+    ensureTrailingSlash(getHevyApiBaseUrl()),
+  );
+  url.searchParams.set("page", String(page));
+  url.searchParams.set("pageSize", "100");
+  const body = await requestJson<{
+    page_count?: unknown;
+    exercise_templates?: unknown;
+  }>(url, accessToken);
+  if (!Number.isInteger(body.page_count) || !Array.isArray(body.exercise_templates)) {
+    throw new Error("Hevy returned an invalid exercise page.");
+  }
+  return {
+    pageCount: body.page_count as number,
+    templates: body.exercise_templates.filter(isExerciseTemplate),
+  };
+}
+
+function isExerciseTemplate(value: unknown): value is HevyExerciseTemplate {
+  const template = value as Partial<HevyExerciseTemplate> | null;
+  return (
+    typeof template?.id === "string" &&
+    typeof template.primary_muscle_group === "string"
+  );
+}
+
+export async function getRoutines(accessToken: string): Promise<HevyRoutine[]> {
+  const routines: HevyRoutine[] = [];
+  for (let page = 1, last = 1; page <= last; page += 1) {
+    const url = routineUrl();
+    url.searchParams.set("page", String(page));
+    url.searchParams.set("pageSize", "10");
+    const body = await requestJson<{ page_count?: unknown; routines?: unknown }>(
+      url,
+      accessToken,
+    ).catch((error: unknown) => {
+      // Lists that are empty can answer 404.
+      if (error instanceof HevyApiError && error.status === 404 && page === 1) {
+        return { page_count: 0, routines: [] };
+      }
+      throw error;
+    });
+    if (!Number.isInteger(body.page_count) || !Array.isArray(body.routines)) {
+      throw new Error("Hevy returned an invalid routine page.");
+    }
+    last = body.page_count as number;
+    routines.push(...body.routines.map(parseRoutine));
+  }
+  return routines;
+}
+
+export async function getRoutine(
+  accessToken: string,
+  id: string,
+): Promise<HevyRoutine> {
+  const body = await requestJson<{ routine?: unknown }>(routineUrl(id), accessToken);
+  return parseRoutine(body.routine);
+}
+
+/** The only call in this app that changes anything in Hevy. */
+export async function putRoutine(
+  accessToken: string,
+  id: string,
+  routine: RoutineUpdate,
+): Promise<void> {
+  await requestJson<unknown>(routineUrl(id), accessToken, { routine });
+}
+
+function routineUrl(id?: string): URL {
+  const path =
+    id === undefined ? "v1/routines" : `v1/routines/${encodeURIComponent(id)}`;
+  return new URL(path, ensureTrailingSlash(getHevyApiBaseUrl()));
+}
+
+function parseRoutine(value: unknown): HevyRoutine {
+  const routine = value as Partial<HevyRoutine> | null;
+  if (
+    typeof routine?.id !== "string" ||
+    typeof routine.title !== "string" ||
+    !Array.isArray(routine.exercises) ||
+    !routine.exercises.every(
+      (exercise) =>
+        typeof exercise?.exercise_template_id === "string" &&
+        Array.isArray(exercise.sets),
+    )
+  ) {
+    throw new Error("Hevy returned an invalid routine.");
+  }
+  return routine as HevyRoutine;
+}
+
+async function requestJson<T>(
+  url: URL,
+  accessToken: string,
+  update?: object,
+): Promise<T> {
   let retries = 0;
 
   while (true) {
@@ -72,7 +205,9 @@ async function requestJson<T>(url: URL, accessToken: string): Promise<T> {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${accessToken}`,
+        ...(update ? { "Content-Type": "application/json" } : {}),
       },
+      ...(update ? { method: "PUT", body: JSON.stringify(update) } : {}),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });
@@ -81,11 +216,13 @@ async function requestJson<T>(url: URL, accessToken: string): Promise<T> {
       return (await response.json()) as T;
     }
 
-    if (
-      (response.status === 429 || response.status === 503) &&
-      retries < DEFAULT_MAX_RETRIES
-    ) {
-      await delay(getRetryDelay(response.headers.get("retry-after"), retries));
+    // The rate limit window lasts minutes and the 429 names no wait, so retrying
+    // straight away would only fail again.
+    const retryAfter = response.headers.get("retry-after");
+    const canRetry =
+      response.status === 503 || (response.status === 429 && retryAfter !== null);
+    if (canRetry && retries < DEFAULT_MAX_RETRIES) {
+      await delay(getRetryDelay(retryAfter, retries));
       retries += 1;
       continue;
     }
