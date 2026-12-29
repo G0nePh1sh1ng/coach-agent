@@ -32,7 +32,7 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
   const result = await load(session);
   return (
     <PageFrame>
-      <h1 className="text-3xl">Ask your log</h1>
+      <h1 className="text-2xl">Ask your log</h1>
       {typeof result === "string" ? (
         <section className="box mt-8 max-w-2xl" role="alert">
           <p>{result}</p>
@@ -55,7 +55,7 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
         </>
       )}
       <form action="/api/hevy/disconnect" className="mt-14" method="post">
-        <button className="button button-plain" type="submit">
+        <button className="text-link cursor-pointer" type="submit">
           Disconnect Hevy
         </button>
         <p className="mt-2 text-sm text-soft">

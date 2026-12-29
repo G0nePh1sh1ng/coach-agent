@@ -15,7 +15,10 @@ export function AnswerText({ text, turn }: { text: string; turn: number }) {
             ))}
           </ul>
         ) : (
-          <p className="whitespace-pre-line" key={index}>
+          <p
+            className={`whitespace-pre-line ${index === 0 ? "text-2xl leading-snug font-semibold" : ""}`}
+            key={index}
+          >
             {inline(block.replace(/^#+\s+/, ""), turn)}
           </p>
         );

@@ -18,7 +18,7 @@ export default async function HomePage() {
   return (
     <PageFrame>
       <div className="max-w-3xl">
-        <h1 className="text-3xl">Ask your Hevy log why your bench is stuck</h1>
+        <h1 className="text-2xl">Ask your Hevy log a question</h1>
         <p className="mt-3 text-[1.0625rem]">
           Claude writes SQL against your workouts and answers from what comes back. You
           see every query. It can also edit a routine in Hevy, but only the lines you

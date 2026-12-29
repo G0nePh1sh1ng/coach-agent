@@ -54,9 +54,9 @@ GROUP BY routine_id`,
     const last = sets[sets.length - 1];
     const plan = plans[0];
     say(
-      `It really is stuck. Your best estimated bench max has stayed between ${Math.min(...best.slice(-3))} and ${Math.max(...best.slice(-3))} kg for about 12 weeks [1].
+      `Most likely fatigue inside the session. You get ${first[1]} reps on set 1 and ${last[1]} on set ${last[0]} [2].
 
-The likely reason is fatigue inside the session. You get ${first[1]} reps on set 1 and ${last[1]} on set ${last[0]}, at an effort of ${last[2]} out of 10 [2]. Your routine asks for ${plan[4]} to ${plan[5]} reps with ${plan[6]} seconds of rest [3], so most sets miss the target.
+Your best estimated bench max has stayed between ${Math.min(...best.slice(-3))} and ${Math.max(...best.slice(-3))} kg for about 12 weeks [1]. Your routine asks for ${plan[4]} to ${plan[5]} reps with ${plan[6]} seconds of rest [3], so most sets miss the target, and set ${last[0]} averages an effort of ${last[2]} out of 10 [2].
 
 I would rest longer and take a little weight off for a few weeks. The log cannot rule out sleep, food or stress.`,
     );
@@ -67,7 +67,7 @@ I would rest longer and take a little weight off for a few weeks. The log cannot
       rep_start: 5,
       rep_end: 7,
     };
-    notebook.propose("sample-upper-a", "Give the bench room to move again.", [
+    notebook.propose("sample-upper-a", "Longer rest and 5 kg less on the bench.", [
       {
         action: "change_rest",
         exercise_number: 1,
@@ -78,7 +78,7 @@ I would rest longer and take a little weight off for a few weeks. The log cannot
         action: "change_sets",
         exercise_number: 1,
         sets: [set, set, set, set],
-        reason: "One step lighter should put all four sets back inside 5 to 7 reps.",
+        reason: "5 kg lighter should put all four sets back inside 5 to 7 reps.",
       },
     ]);
   },

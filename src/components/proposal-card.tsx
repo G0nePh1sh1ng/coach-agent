@@ -142,7 +142,7 @@ export function ProposalCard({
               : `Write ${count} ${count === 1 ? "change" : "changes"} to Hevy`}
           </button>
           <button
-            className="button button-plain"
+            className="text-link cursor-pointer px-2 py-2"
             disabled={state.step === "saving"}
             onClick={() => {
               setState({ step: "declined" });
@@ -155,11 +155,6 @@ export function ProposalCard({
         </div>
       ) : null}
       <div aria-live="polite" className="mt-3">
-        {state.step === "open" && !state.message ? (
-          <p className="text-sm text-soft">
-            Nothing changes in Hevy until you approve.
-          </p>
-        ) : null}
         {state.step === "open" && state.message ? (
           <p className="font-medium text-removed-ink">{state.message}</p>
         ) : null}
@@ -176,7 +171,7 @@ export function ProposalCard({
             </p>
             {state.undo ? (
               <button
-                className="button button-plain mt-3"
+                className="text-link mt-3 cursor-pointer"
                 onClick={() => undo(state.undo!)}
                 type="button"
               >

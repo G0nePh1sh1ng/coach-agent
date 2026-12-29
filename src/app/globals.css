@@ -5,8 +5,8 @@
 @theme {
   --font-sans: "Libre Franklin Variable", system-ui, sans-serif;
   --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
-  /* Yellow is the 15 kg bumper plate. Red and green only ever mean "goes" and "comes". */
-  --color-plate: #ffcf00;
+  /* Blue is the 20 kg bumper plate. Red and green only ever mean "goes" and "comes". */
+  --color-plate: #0a45b5;
   --color-ink: #161616;
   --color-soft: #5c5c5c;
   --color-rule: #c9c9c9;

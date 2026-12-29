@@ -49,7 +49,7 @@ export function SqlPanel({
           value={sql}
         />
         <button
-          className="button mt-3"
+          className="button button-plain mt-3"
           disabled={isRunning || !sql.trim()}
           type="submit"
         >

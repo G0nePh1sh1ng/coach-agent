@@ -3,7 +3,7 @@ import Link from "next/link";
 export function PageFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="bg-plate">
+      <header className="bg-plate text-white">
         <div className="shell flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
           <Link className="font-bold" href="/">
             Coach Agent

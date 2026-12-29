@@ -149,7 +149,7 @@ export function CoachDesk({
                 value={draft}
               />
               <button
-                className="button shrink-0"
+                className={`button shrink-0 ${entries.length ? "button-plain" : ""}`}
                 disabled={isRunning || !draft.trim()}
                 type="submit"
               >
@@ -169,7 +169,7 @@ export function CoachDesk({
           </p>
         ) : null}
         {canAsk && (isSample || entries.length === 0) ? (
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-col items-start gap-2">
             {starters
               .filter(
                 (starter) =>
@@ -177,7 +177,7 @@ export function CoachDesk({
               )
               .map((starter) => (
                 <button
-                  className="button button-plain text-left"
+                  className="text-link cursor-pointer py-1 text-left"
                   disabled={isRunning}
                   key={starter.question}
                   onClick={() => ask(starter)}
