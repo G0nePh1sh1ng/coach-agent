@@ -42,7 +42,7 @@ export function ProposalCard({
         step: "written",
         undo: null,
         message:
-          "This is the sample, so nothing was written. With your own log, this button updates the routine in Hevy.",
+          "Nothing was written, because this lifter is made up. With your own log, this updates the routine in Hevy.",
       });
       return;
     }
@@ -89,9 +89,9 @@ export function ProposalCard({
   }
 
   return (
-    <section aria-labelledby={heading} className="card mt-6 border-pine">
-      <h3 className="text-xl" id={heading}>
-        Suggested change to {routine}
+    <section aria-labelledby={heading} className="box mt-6">
+      <h3 className="text-lg" id={heading}>
+        Change {routine}?
       </h3>
       {summary ? <p className="mt-1 text-soft">{summary}</p> : null}
       <ul className="mt-4 divide-y divide-rule border-y border-rule">
@@ -100,7 +100,7 @@ export function ProposalCard({
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 checked={approved[index]}
-                className="mt-1 size-5 shrink-0 accent-pine"
+                className="mt-1 size-5 shrink-0 accent-ink"
                 disabled={state.step !== "open"}
                 onChange={() =>
                   setApproved(approved.map((isOn, at) => (at === index ? !isOn : isOn)))
@@ -150,7 +150,7 @@ export function ProposalCard({
             }}
             type="button"
           >
-            No thanks
+            Leave it
           </button>
         </div>
       ) : null}
@@ -216,7 +216,7 @@ function Diff({ edit: { before, after }, unit }: { edit: EditView; unit: Unit })
   const removed = isSwap ? old.filter((line) => !next.includes(line)) : old;
   const added = isSwap ? next.filter((line) => !old.includes(line)) : next;
   return (
-    <div className="overflow-x-auto rounded-md border border-rule font-mono text-[0.8125rem]">
+    <div className="overflow-x-auto font-mono text-[0.8125rem]">
       {removed.map((line) => (
         <p className="bg-removed px-3 py-1 text-removed-ink" key={`old ${line}`}>
           <span aria-hidden="true">- </span>
@@ -250,10 +250,10 @@ function describe({ sets, rest_seconds }: ExerciseView, unit: Unit): string[] {
     }
   }
   return [
-    groups
-      .map(({ text, count }) => `${count} ${count === 1 ? "set" : "sets"} of ${text}`)
-      .join(", then "),
-    rest_seconds === null ? "rest not set" : `rest ${rest_seconds} seconds`,
+    groups.map(({ text, count }) => `${count} x ${text}`).join(", then "),
+    rest_seconds === null
+      ? "rest not set"
+      : `rest ${Math.floor(rest_seconds / 60)}:${String(rest_seconds % 60).padStart(2, "0")}`,
   ];
 }
 
@@ -261,15 +261,15 @@ function describeSet(set: HevyRoutineSet, unit: Unit): string {
   const range = set.rep_range;
   const amount =
     range && range.start !== null
-      ? `${range.start}-${range.end ?? "?"} reps`
+      ? `${range.start}-${range.end ?? "?"}`
       : set.reps != null
-        ? `${set.reps} reps`
+        ? String(set.reps)
         : set.duration_seconds != null
           ? `${set.duration_seconds} seconds`
           : set.distance_meters != null
             ? `${set.distance_meters} m`
             : "open reps";
-  const load = set.weight_kg ? ` at ${weight(set.weight_kg, unit)}` : "";
+  const load = set.weight_kg ? ` @ ${weight(set.weight_kg, unit)}` : "";
   return `${amount}${load}${set.type === "normal" ? "" : ` (${set.type})`}`;
 }
 

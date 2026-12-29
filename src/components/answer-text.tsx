@@ -2,7 +2,7 @@
 export function AnswerText({ text, turn }: { text: string; turn: number }) {
   const blocks = text.trim().split(/\n{2,}/);
   return (
-    <div className="space-y-3 text-lg">
+    <div className="space-y-3 text-[1.0625rem]">
       {blocks.map((block, index) => {
         const lines = block.split("\n");
         const isList = lines.every((line) => /^\s*(?:[-*]|\d+\.)\s+/.test(line));
@@ -41,7 +41,7 @@ function inline(text: string, turn: number): React.ReactNode[] {
                 {at > 0 ? ", " : ""}
                 <a
                   aria-label={`Query ${id}`}
-                  className="text-link text-pine"
+                  className="text-link text-link"
                   href={`#${queryAnchor(turn, Number(id))}`}
                 >
                   {id}

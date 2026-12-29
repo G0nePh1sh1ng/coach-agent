@@ -58,12 +58,17 @@ export function CoachDesk({
   isSample,
   canAsk,
   starters,
+  shown,
 }: {
   isSample: boolean;
   canAsk: boolean;
   starters: Starter[];
+  /** An answer that is already on the page when it opens. */
+  shown?: { question: string; events: CoachEvent[] };
 }) {
-  const [entries, setEntries] = useState<Entry[]>([]);
+  const [entries, setEntries] = useState<Entry[]>(() =>
+    shown ? [shown.events.reduce(addEvent, newEntry(1, shown.question, false))] : [],
+  );
   const [draft, setDraft] = useState("");
   const [sql, setSql] = useState(FIRST_SQL);
   const unit = useSyncExternalStore<Unit>(subscribeUnit, readUnit, () => "kg");
@@ -84,19 +89,7 @@ export function CoachDesk({
         all.map((entry) => (entry.id === id ? { ...entry, ...update(entry) } : entry)),
       );
     setDraft("");
-    setEntries([
-      ...entries,
-      {
-        id,
-        question,
-        queries: [],
-        text: "",
-        proposals: [],
-        decisions: [],
-        error: null,
-        isRunning: true,
-      },
-    ]);
+    setEntries([...entries, newEntry(id, question, true)]);
     const error = await postStream<CoachEvent>(
       "/api/ask",
       sample ? { sample } : { question, unit, history: toHistory(entries) },
@@ -109,7 +102,7 @@ export function CoachDesk({
 
   return (
     <>
-      <div className="mt-8 space-y-14">
+      <div className="mt-8 space-y-12">
         {entries.map((entry) => (
           <EntryView
             entry={entry}
@@ -170,7 +163,7 @@ export function CoachDesk({
           </form>
         ) : null}
         {!canAsk ? (
-          <p className="card">
+          <p className="box">
             The coach is not switched on for this copy of the app. Your own queries
             below still work.
           </p>
@@ -202,7 +195,7 @@ export function CoachDesk({
               <label className="flex cursor-pointer items-center gap-1.5" key={option}>
                 <input
                   checked={unit === option}
-                  className="size-4 accent-pine"
+                  className="size-4 accent-ink"
                   name="unit"
                   onChange={() => {
                     try {
@@ -248,75 +241,93 @@ function EntryView({
 }) {
   const isWaiting = entry.isRunning && entry.queries.every((query) => query.answer);
   return (
-    <article>
-      <h2 className="text-2xl sm:text-3xl">{entry.question}</h2>
-      {entry.text.trim() ? (
-        <div className="mt-4 max-w-2xl">
-          <AnswerText text={entry.text} turn={entry.id} />
+    <article className="border-t border-ink pt-4">
+      <h2 className="text-xl">{entry.question}</h2>
+      <div className="mt-3 grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div>
+          {entry.text.trim() ? (
+            <div className="max-w-2xl">
+              <AnswerText text={entry.text} turn={entry.id} />
+            </div>
+          ) : null}
+          {entry.proposals.map((proposal, index) => (
+            <ProposalCard
+              key={index}
+              onDecision={onDecision}
+              proposal={proposal}
+              unit={unit}
+            />
+          ))}
+          <div aria-live="polite">
+            {isWaiting ? (
+              <p className="mt-5 text-soft">
+                {entry.queries.length ? "Reading the results…" : "Looking at your log…"}
+              </p>
+            ) : null}
+            {entry.error ? (
+              <p className="mt-5 font-medium text-removed-ink">{entry.error}</p>
+            ) : null}
+          </div>
         </div>
-      ) : null}
-      {entry.proposals.map((proposal, index) => (
-        <ProposalCard
-          key={index}
-          onDecision={onDecision}
-          proposal={proposal}
-          unit={unit}
-        />
-      ))}
-      {entry.queries.length > 0 ? (
-        <section aria-label="Queries behind this answer" className="mt-7">
-          <h3 className="text-lg">How the coach got there</h3>
-          <ol className="mt-3 space-y-7">
-            {entry.queries.map((query) => (
-              <li
-                className="grid scroll-mt-6 grid-cols-[1.75rem_minmax(0,1fr)] target:bg-added"
-                id={queryAnchor(entry.id, query.id)}
-                key={query.id}
-              >
-                <span className="font-mono text-sm leading-6 text-pine">
-                  {query.id}
-                </span>
-                <div>
-                  <p>{query.purpose}</p>
-                  <div className="mt-2">
-                    <SqlCode sql={query.sql} />
+        {entry.queries.length > 0 ? (
+          <section aria-label="Queries behind this answer">
+            <ol className="space-y-7">
+              {entry.queries.map((query) => (
+                <li
+                  className="grid scroll-mt-6 grid-cols-[1.75rem_minmax(0,1fr)] target:outline-2 target:outline-offset-8 target:outline-link"
+                  id={queryAnchor(entry.id, query.id)}
+                  key={query.id}
+                >
+                  <span className="font-mono text-sm leading-6">{query.id}</span>
+                  <div>
+                    <p>{query.purpose}</p>
+                    <div className="mt-2">
+                      <SqlCode sql={query.sql} />
+                    </div>
+                    {query.answer === null ? (
+                      <p className="mt-2 text-sm text-soft">
+                        {entry.isRunning ? "Running…" : "Stopped"}
+                      </p>
+                    ) : typeof query.answer === "string" ? (
+                      <p className="mt-2 text-sm text-removed-ink">
+                        This query failed: {query.answer}
+                      </p>
+                    ) : (
+                      <ResultTable result={query.answer} />
+                    )}
+                    <button
+                      className="text-link mt-1 cursor-pointer text-sm text-soft"
+                      onClick={() => onEditQuery(query.sql)}
+                      type="button"
+                    >
+                      Edit this query
+                    </button>
                   </div>
-                  {query.answer === null ? (
-                    <p className="mt-2 text-sm text-soft">
-                      {entry.isRunning ? "Running…" : "Stopped"}
-                    </p>
-                  ) : typeof query.answer === "string" ? (
-                    <p className="mt-2 text-sm text-removed-ink">
-                      This query failed: {query.answer}
-                    </p>
-                  ) : (
-                    <ResultTable result={query.answer} />
-                  )}
-                  <button
-                    className="text-link mt-1 cursor-pointer text-sm text-soft"
-                    onClick={() => onEditQuery(query.sql)}
-                    type="button"
-                  >
-                    Edit and run it yourself
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
-      <div aria-live="polite">
-        {isWaiting ? (
-          <p className="mt-5 text-soft">
-            {entry.queries.length ? "Reading the results…" : "Looking at your log…"}
-          </p>
-        ) : null}
-        {entry.error ? (
-          <p className="mt-5 font-medium text-removed-ink">{entry.error}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
         ) : null}
       </div>
     </article>
   );
+}
+
+function newEntry(id: number, question: string, isRunning: boolean): Entry {
+  return {
+    id,
+    question,
+    queries: [],
+    text: "",
+    proposals: [],
+    decisions: [],
+    error: null,
+    isRunning,
+  };
+}
+
+function addEvent(entry: Entry, event: CoachEvent): Entry {
+  return { ...entry, ...applyEvent(entry, event) };
 }
 
 function applyEvent(entry: Entry, event: CoachEvent): Partial<Entry> {

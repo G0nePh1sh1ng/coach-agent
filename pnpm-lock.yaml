@@ -188,10 +188,10 @@ importers:
       '@anthropic-ai/sdk':
         specifier: ^1.25.0
         version: 1.25.0(zod@4.6.7)
-      '@fontsource-variable/instrument-sans':
+      '@fontsource-variable/libre-franklin':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource-variable/jetbrains-mono':
+      '@fontsource-variable/spline-sans-mono':
         specifier: ^5.3.1
         version: 5.3.1
       next:
@@ -395,11 +395,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/instrument-sans@5.3.1':
-    resolution: {integrity: sha512-wzGCv+XcXpLmEGHols6perKNHgP9yzf4Qvrr2Q7z10wb2SxAHmYJDsVzXSGhBrabKMalfFHBC0zOIL6MiGkK9A==}
+  '@fontsource-variable/libre-franklin@5.3.1':
+    resolution: {integrity: sha512-pjWTrc/QID+z7QxHO8mwSiOnRJyu1fPNm85fOQjbtOQjPRl5keeoHryOqu5zeeUx8pf45FfaImVsBzJNgvAQJg==}
 
-  '@fontsource-variable/jetbrains-mono@5.3.1':
-    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+  '@fontsource-variable/spline-sans-mono@5.3.1':
+    resolution: {integrity: sha512-MvYfJVplqIhi70lM5+B5YX7iMrZ72l0273LDaNrx2m04wtK8sVQDH5GiF/HrjCNNtHzM1pwI4N005p5tVGu2KQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -3015,9 +3015,9 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource-variable/instrument-sans@5.3.1': {}
+  '@fontsource-variable/libre-franklin@5.3.1': {}
 
-  '@fontsource-variable/jetbrains-mono@5.3.1': {}
+  '@fontsource-variable/spline-sans-mono@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

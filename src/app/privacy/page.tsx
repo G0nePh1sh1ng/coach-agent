@@ -7,7 +7,7 @@ export default function PrivacyPage() {
   return (
     <PageFrame>
       <div className="prose max-w-2xl">
-        <h1 className="text-4xl sm:text-5xl">Privacy</h1>
+        <h1 className="text-3xl">Privacy</h1>
         <p className="text-lg">
           There is no user database. Your log is read to answer your questions, then let
           go.

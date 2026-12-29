@@ -41,15 +41,21 @@ export function ResultTable({ result }: { result: ResultData }) {
   const [showsAll, setShowsAll] = useState(false);
   const { columns, rows, isCut, milliseconds } = result;
   const shown = showsAll ? rows : rows.slice(0, FIRST_ROWS);
+  const isNumber = (column: number) =>
+    rows.some((row) => typeof row[column] === "number");
   return (
-    <div className="mt-3">
+    <div className="mt-2">
       {rows.length > 0 ? (
         <div className="overflow-x-auto" tabIndex={0}>
-          <table className="data-table">
+          <table className="grid-table">
             <thead>
               <tr>
                 {columns.map((column, index) => (
-                  <th key={index} scope="col">
+                  <th
+                    className={isNumber(index) ? "number" : ""}
+                    key={index}
+                    scope="col"
+                  >
                     {column}
                   </th>
                 ))}
@@ -59,7 +65,7 @@ export function ResultTable({ result }: { result: ResultData }) {
               {shown.map((row, rowIndex) => (
                 <tr key={rowIndex}>
                   {row.map((cell, index) => (
-                    <td key={index}>
+                    <td className={isNumber(index) ? "number" : ""} key={index}>
                       {cell ?? <span className="text-soft">none</span>}
                     </td>
                   ))}
@@ -76,7 +82,7 @@ export function ResultTable({ result }: { result: ResultData }) {
             : isCut
               ? `First ${rows.length} rows`
               : `${rows.length} ${rows.length === 1 ? "row" : "rows"}`}
-          {`, ${milliseconds} ms`}
+          {` in ${milliseconds} ms`}
         </span>
         {rows.length > FIRST_ROWS ? (
           <button

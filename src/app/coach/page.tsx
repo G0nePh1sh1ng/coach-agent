@@ -11,7 +11,7 @@ import { explainHevyError } from "@/lib/http";
 import type { TrainingData } from "@/lib/sql/rows";
 import { getTraining } from "@/lib/training";
 
-export const metadata: Metadata = { title: "My coach" };
+export const metadata: Metadata = { title: "My log" };
 
 const starters: Starter[] = [
   { question: "Which of my lifts have stopped going up?" },
@@ -32,16 +32,16 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
   const result = await load(session);
   return (
     <PageFrame>
-      <h1 className="text-4xl sm:text-5xl">Your coach</h1>
+      <h1 className="text-3xl">Ask your log</h1>
       {typeof result === "string" ? (
-        <section className="card mt-8 max-w-2xl" role="alert">
+        <section className="box mt-8 max-w-2xl" role="alert">
           <p>{result}</p>
           <Link className="button mt-5" href="/connect">
             Connect again
           </Link>
         </section>
       ) : result.workouts.length === 0 ? (
-        <p className="card mt-8 max-w-2xl">
+        <p className="box mt-8 max-w-2xl">
           There are no workouts in your Hevy log yet. Log a few, then come back.
         </p>
       ) : (

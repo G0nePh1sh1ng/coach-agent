@@ -183,7 +183,8 @@ export async function answerSample(
   if (!script) {
     emit({
       type: "error",
-      message: "The sample answers only the three questions shown. Your own SQL works.",
+      message:
+        "The example answers only the three questions shown. Your own SQL works.",
     });
     return;
   }

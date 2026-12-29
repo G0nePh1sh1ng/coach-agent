@@ -1,22 +1,21 @@
 @import "tailwindcss";
-@import "@fontsource-variable/instrument-sans/index.css";
-@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/libre-franklin/index.css";
+@import "@fontsource-variable/spline-sans-mono/index.css";
 
 @theme {
-  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --color-page: #eef1ec;
-  --color-card: #ffffff;
-  --color-ink: #13211b;
-  --color-soft: #51615a;
-  --color-rule: #cbd5cd;
-  --color-pine: #0b5d45;
-  --color-added: #dcf2e3;
-  --color-added-ink: #0c5a38;
-  --color-removed: #fbe3df;
-  --color-removed-ink: #98291c;
-  --color-code: #10241d;
-  --color-code-ink: #dcebe2;
+  --font-sans: "Libre Franklin Variable", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
+  /* Yellow is the 15 kg bumper plate. Red and green only ever mean "goes" and "comes". */
+  --color-plate: #ffcf00;
+  --color-ink: #161616;
+  --color-soft: #5c5c5c;
+  --color-rule: #c9c9c9;
+  --color-fill: #f3f3f3;
+  --color-link: #0a45b5;
+  --color-added: #d5f0d8;
+  --color-added-ink: #0a5220;
+  --color-removed: #fadad5;
+  --color-removed-ink: #97210f;
 }
 
 :root {
@@ -25,18 +24,18 @@
 
 body {
   min-height: 100vh;
-  background: var(--color-page);
+  background: white;
   color: var(--color-ink);
   font-family: var(--font-sans);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 h1,
 h2,
 h3 {
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
+  font-weight: 750;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
@@ -45,7 +44,7 @@ p {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-pine);
+  outline: 3px solid var(--color-link);
   outline-offset: 2px;
 }
 
@@ -53,15 +52,13 @@ p {
   .shell {
     margin-inline: auto;
     width: 100%;
-    max-width: 58rem;
+    max-width: 82rem;
     padding-inline: 1.25rem;
   }
 
-  .card {
-    border: 1px solid var(--color-rule);
-    border-radius: 0.5rem;
-    background: var(--color-card);
-    padding: 1.25rem;
+  .box {
+    border: 1px solid var(--color-ink);
+    padding: 1.1rem 1.25rem;
   }
 
   .button {
@@ -70,16 +67,15 @@ p {
     justify-content: center;
     min-height: 2.75rem;
     padding: 0.5rem 1.1rem;
-    border: 1px solid var(--color-pine);
-    border-radius: 0.375rem;
-    background: var(--color-pine);
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
     color: white;
     font-weight: 600;
     cursor: pointer;
   }
 
   .button:hover {
-    background: #084a37;
+    background: #3a3a3a;
   }
 
   .button:disabled {
@@ -89,17 +85,16 @@ p {
 
   .button-plain {
     background: transparent;
-    color: var(--color-pine);
+    color: var(--color-ink);
   }
 
   .button-plain:hover {
-    background: white;
+    background: var(--color-fill);
   }
 
   .field {
     width: 100%;
-    border: 1px solid #82958a;
-    border-radius: 0.375rem;
+    border: 1px solid var(--color-ink);
     background: white;
     padding: 0.65rem 0.8rem;
   }
@@ -116,44 +111,44 @@ p {
 
   .sql {
     overflow-x: auto;
-    border-radius: 0.375rem;
-    background: var(--color-code);
-    color: var(--color-code-ink);
-    padding: 0.85rem 1rem;
+    background: var(--color-fill);
+    padding: 0.7rem 0.85rem;
     font-family: var(--font-mono);
     font-size: 0.8125rem;
-    line-height: 1.6;
+    line-height: 1.55;
     white-space: pre;
   }
 
   .sql b {
-    color: #7fd6ab;
-    font-weight: 500;
+    font-weight: 650;
   }
 
   .sql i {
-    color: #f0c987;
+    color: var(--color-link);
     font-style: normal;
   }
 
-  .data-table {
+  /* A results grid, like the one in any database tool. */
+  .grid-table {
     border-collapse: collapse;
-    font-size: 0.875rem;
-    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
   }
 
-  .data-table :is(th, td) {
-    border-bottom: 1px solid var(--color-rule);
-    padding: 0.35rem 1.25rem 0.35rem 0;
+  .grid-table :is(th, td) {
+    border: 1px solid var(--color-rule);
+    padding: 0.2rem 0.6rem;
     text-align: left;
     white-space: nowrap;
   }
 
-  .data-table th {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+  .grid-table th {
+    background: var(--color-fill);
     font-weight: 500;
-    color: var(--color-soft);
+  }
+
+  .grid-table .number {
+    text-align: right;
   }
 
   .prose h2 {

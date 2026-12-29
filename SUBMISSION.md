@@ -2,7 +2,7 @@
 
 **Category:** AI and agents
 
-A coach that shows its work, then asks first. It answers from your Hevy log with SQL you can read, edit and rerun, and it changes a routine only after you approve each edit.
+Ask your Hevy log a question. Claude answers from SQL you can read, edit and rerun, and it edits a routine only on the lines you tick.
 
 ## Why it is more than a chat
 
@@ -12,14 +12,14 @@ A coach that shows its work, then asks first. It answers from your Hevy log with
 
 ## How to test
 
-1. Open `/sample` and press each question. No login needed.
-2. Press "Edit and run it yourself" under any query, change it, and run it. Try `DELETE FROM sets`.
-3. With a Hevy account, choose "Use my Hevy log", ask for one change to a routine, untick an edit, approve, look in Hevy, then undo.
+1. Open the home page and press each question. No login needed.
+2. Press "Edit this query" under any query, change it, and run it. Try `DELETE FROM sets`.
+3. With a Hevy account, choose "Connect Hevy and ask your own", ask for one change to a routine, untick an edit, approve, look in Hevy, then undo.
 
 ## Screenshots
 
 - [An answer and its suggested change](docs/screenshots/answer.png)
-- [The queries behind it](docs/screenshots/queries.png)
+- [A suggestion waiting for approval, from the local stand-ins for Hevy and Claude](docs/screenshots/live.png)
 - [On a phone](docs/screenshots/mobile.png)
 
 ## Still to add

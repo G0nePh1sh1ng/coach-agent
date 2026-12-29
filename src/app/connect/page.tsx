@@ -22,7 +22,7 @@ export default async function ConnectPage({ searchParams }: PageProps<"/connect"
   return (
     <PageFrame>
       <div className="max-w-2xl">
-        <h1 className="text-4xl sm:text-5xl">Use your own log</h1>
+        <h1 className="text-3xl">Use your own log</h1>
         {typeof error === "string" && Object.hasOwn(messages, error) ? (
           <p className="mt-5 font-medium text-removed-ink" role="alert">
             {messages[error]}
@@ -53,13 +53,13 @@ export default async function ConnectPage({ searchParams }: PageProps<"/connect"
             </button>
           </form>
         ) : (
-          <div className="card mt-7">
+          <div className="box mt-7">
             <p>
               Hevy login is not switched on for this copy of the app. The sample shows
               how it works.
             </p>
-            <Link className="button mt-4" href="/sample">
-              Try the sample
+            <Link className="button mt-4" href="/">
+              See the example
             </Link>
           </div>
         )}

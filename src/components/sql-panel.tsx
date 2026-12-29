@@ -27,13 +27,15 @@ export function SqlPanel({
   }
 
   return (
-    <section aria-labelledby="own-sql" className="mt-14 scroll-mt-6" id="sql">
-      <h2 className="text-2xl" id="own-sql">
-        Check it yourself
+    <section
+      aria-labelledby="own-sql"
+      className="mt-14 scroll-mt-6 border-t border-ink pt-8"
+      id="sql"
+    >
+      <h2 className="text-xl" id="own-sql">
+        Write your own query
       </h2>
-      <p className="mt-2 max-w-2xl text-soft">
-        Run your own query on the same data. It can only read, and no AI is involved.
-      </p>
+      <p className="mt-1 max-w-2xl">Same tables, read only. This part uses no AI.</p>
       <form className="mt-4" onSubmit={run}>
         <label className="sr-only" htmlFor="sql-input">
           SQL query

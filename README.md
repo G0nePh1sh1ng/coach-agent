@@ -11,14 +11,14 @@ pnpm install
 pnpm dev --port 3004
 ```
 
-Open http://localhost:3004/sample. No Hevy account, key or settings needed. The sample coach's words are written in advance; its queries run for real, and so do yours.
+Open http://localhost:3004. No Hevy account, key or settings needed. The example's answers are written in advance; the queries run for real, and so do yours.
 
 ## Turn it on
 
 1. In the [Hevy developer portal](https://developers.hevy.com), create an app with the scopes `read-workout`, `read-exercise`, `read-routine` and `modify-routine`, and the redirect `http://localhost:3004/api/hevy/callback`.
 2. In the [Claude Console](https://platform.claude.com), create an API key and set a monthly spend limit.
 3. Copy `.env.example` to `.env.local`, fill it in, and set `DEMO_MODE=false` and `APP_URL=http://localhost:3004`.
-4. Restart the app and choose "Use my Hevy log".
+4. Restart the app and choose "Connect Hevy and ask your own".
 
 The default model needs an Anthropic organization with standard 30-day data retention. Each question is billed to your key. The server prints the token count of each answer.
 

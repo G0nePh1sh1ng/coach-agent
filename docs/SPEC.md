@@ -12,7 +12,8 @@
 - **SQL is safe by construction.** Each run gets a throwaway in-memory SQLite database with one person's rows, in its own thread. SQLite refuses anything but reading, only listed functions work, and a query stops after 3 seconds or 200 rows.
 - **The loop runs on our server**, not in a hosted agent service, so the log stays in memory here and no conversation is stored.
 - **Cost is capped:** ten steps and four minutes per question, 20 questions per person and 100 in all per day. The counts are in memory, so also set a spend limit in the Claude Console.
-- **The sample is free.** Its words are written in advance; its queries are real.
+- **The example is the home page, and free.** Its answers are written in advance; its queries are real.
+- **It looks like the tools it is made of:** a results grid, a diff and a bumper-plate yellow bar. Answers sit beside their queries. No marketing page.
 
 ## Data
 
