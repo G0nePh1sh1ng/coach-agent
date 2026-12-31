@@ -3,6 +3,7 @@ import type { CoachEvent, Turn, Unit } from "@/lib/coach/events";
 import { takeQuestion } from "@/lib/coach/limits";
 import { Notebook } from "@/lib/coach/notebook";
 import { getFreshSession } from "@/lib/hevy/fresh-session";
+import { saveSession } from "@/lib/hevy/session";
 import { explainHevyError, fail, readPost, SIGNED_OUT } from "@/lib/http";
 import { answerSample } from "@/lib/sample/coach";
 import { getSampleTraining } from "@/lib/sample/data";
@@ -12,10 +13,13 @@ import { getTraining } from "@/lib/training";
 const MAX_QUESTION = 1_000;
 const MAX_ANSWER = 6_000;
 const MAX_TURNS = 6;
-const TIME_LIMIT_MS = 4 * 60_000;
+/** Counted from the start of the request, so it ends before the host cuts it off. */
+const TIME_LIMIT_MS = 270_000;
+export const maxDuration = 300;
 
 /** Answers one question as a stream of events, one JSON object per line. */
 export async function POST(request: Request) {
+  const deadline = AbortSignal.timeout(TIME_LIMIT_MS);
   const body = await readPost(request);
   if (!body) {
     return fail(400, "That request was not valid.");
@@ -23,7 +27,7 @@ export async function POST(request: Request) {
   if (body.sample !== undefined) {
     const notebookFor = (emit: (event: CoachEvent) => void) =>
       new Notebook(getSampleTraining(), null, emit);
-    return stream(request, async (emit) => {
+    return stream(request, deadline, async (emit) => {
       const notebook = notebookFor(emit);
       try {
         await answerSample(String(body.sample), notebook, emit);
@@ -52,15 +56,16 @@ export async function POST(request: Request) {
     logFailure("Reading Hevy", error);
     return fail(502, explainHevyError(error));
   }
-  const refusal = takeQuestion(session.userId);
-  if (refusal) {
-    return fail(429, refusal);
+  const taken = takeQuestion(session.userId, session.asked);
+  if ("refusal" in taken) {
+    return fail(429, taken.refusal);
   }
+  await saveSession({ ...session, asked: taken.asked });
 
   const { userId, timeZone } = session;
   const unit: Unit = body.unit === "lb" ? "lb" : "kg";
   const history = parseHistory(body.history);
-  return stream(request, async (emit, signal) => {
+  return stream(request, deadline, async (emit, signal) => {
     const notebook = new Notebook(data, userId, emit);
     try {
       const today = new Intl.DateTimeFormat("en-CA", {
@@ -76,14 +81,11 @@ export async function POST(request: Request) {
 
 function stream(
   request: Request,
+  deadline: AbortSignal,
   work: (emit: (event: CoachEvent) => void, signal: AbortSignal) => Promise<void>,
 ): Response {
   const left = new AbortController();
-  const signal = AbortSignal.any([
-    left.signal,
-    request.signal,
-    AbortSignal.timeout(TIME_LIMIT_MS),
-  ]);
+  const signal = AbortSignal.any([left.signal, request.signal, deadline]);
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {

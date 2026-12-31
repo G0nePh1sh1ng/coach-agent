@@ -26,9 +26,37 @@ The default model needs an Anthropic organization with standard 30-day data rete
 
 Run `node scripts/mock-hevy.mjs` and `node scripts/mock-claude.mjs` in two terminals, and put the addresses they print in `.env.local`, with any text as the client ID, secret and API key.
 
-## Hosting
+## Put it online (Vercel Hobby, free)
 
-No database or disk is needed. Use a host that runs Node.js 24 as a normal server, allows answers that stream for up to four minutes, and supports worker threads. Daily question caps are counted per server process.
+Vercel's free plan is for non-commercial use, and it does not deploy a private repository that belongs to a GitHub organization. Make the repository public, move it to a personal account, or pay for Pro.
+
+1. In Vercel, import the repository. Node 24 and every other build setting come from `package.json`.
+2. Add these under Settings, Environment Variables, for Production. Mark the secret ones as sensitive.
+
+| Variable                                            | Value                                                                           |
+| --------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `DEMO_MODE`                                         | `false`                                                                         |
+| `APP_URL`                                           | The site's origin, such as `https://example.vercel.app`, with no path           |
+| `HEVY_CLIENT_ID`                                    | From the Hevy developer portal                                                  |
+| `HEVY_CLIENT_SECRET`                                | From the Hevy developer portal. Secret                                          |
+| `SESSION_ENCRYPTION_KEY`                            | A new key, not the one from your laptop. Secret                                 |
+| `CONTACT_EMAIL`                                     | Shown on the privacy page. Until it is set the page shows a placeholder         |
+| `ANTHROPIC_API_KEY`                                 | From the Claude Console. Secret. Without it the coach is off and the rest works |
+| `SPEND_LIMIT_CONFIRMED`                             | `true`, only after you have set a monthly spend limit in the Claude Console     |
+| `QUESTIONS_PER_PERSON_PER_DAY`, `QUESTIONS_PER_DAY` | Optional. 20 and 100 without them                                               |
+| `COACH_MODEL`                                       | Optional. Another Claude Opus or Sonnet model ID                                |
+
+Make a key with `node -p "crypto.randomBytes(32).toString('base64')"`. 3. In the Hevy developer portal, set the redirect address to `<APP_URL>/api/hevy/callback`. 4. Deploy, then open `<APP_URL>/api/health`. It answers `{"status":"ok"}` when every setting is there. 5. Connect your own Hevy account, ask one question, then disconnect.
+
+No database is needed. An answer is stopped after 270 seconds, inside the free plan's 300.
+
+A setting changed later only takes effect after a new deployment. Changing `SESSION_ENCRYPTION_KEY` signs everybody out.
+
+### What the daily question caps can and cannot do
+
+- **Per person.** The count is in the person's sealed login cookie as well as in memory, so it holds across servers. Someone who disconnects and connects again can start over on a server that has not seen them.
+- **For everyone.** The count is in one server's memory. Vercel runs several servers and replaces them often, so the real total can go well past `QUESTIONS_PER_DAY`.
+- **The only hard stop is the spend limit in the Claude Console.** That is why the coach stays off on Vercel until you set `SPEND_LIMIT_CONFIRMED`. The app cannot check the limit itself. It takes your word for it.
 
 ## Checks
 

@@ -4,6 +4,7 @@ import { EditError } from "@/lib/routines/edits";
 import { describeSchema, type Cell } from "@/lib/sql/schema";
 import type { QueryResult } from "@/lib/sql/sandbox";
 import type { Emit, Turn, Unit } from "./events";
+import { isSpendSafe } from "./limits";
 import { RoutineNotFoundError, type Notebook } from "./notebook";
 
 const DEFAULT_MODEL = "claude-opus-5-6";
@@ -129,7 +130,7 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
 ];
 
 export function isCoachReady(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY?.trim());
+  return Boolean(process.env.ANTHROPIC_API_KEY?.trim()) && isSpendSafe();
 }
 
 /** A failure worth explaining to the lifter in these words. */

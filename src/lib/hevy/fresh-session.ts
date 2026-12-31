@@ -2,13 +2,7 @@ import "server-only";
 import { forgetTraining } from "@/lib/training";
 import { getMissingOAuthConfiguration, isDemoMode } from "./config";
 import { ConnectionEndedError, refreshTokens, type HevyTokens } from "./oauth";
-import {
-  clearSession,
-  getSession,
-  isExpiring,
-  saveSession,
-  type Session,
-} from "./session";
+import { getSession, isExpiring, saveSession, type Session } from "./session";
 
 const KEEP_MS = 60_000;
 
@@ -26,7 +20,11 @@ export function isHevyReady(): boolean {
   return !isDemoMode() && getMissingOAuthConfiguration().length === 0;
 }
 
-/** For route handlers only, because pages cannot save the new login. */
+/**
+ * For route handlers only, because pages cannot save the new login. Null when signed out
+ * or when Hevy refuses the login. The cookie stays then, because another tab may have
+ * renewed it on another server a moment ago. The refresh route looks again and decides.
+ */
 export async function getFreshSession(): Promise<Session | null> {
   const session = isHevyReady() ? await getSession() : null;
   if (!session || !isExpiring(session)) {
@@ -42,7 +40,6 @@ export async function getFreshSession(): Promise<Session | null> {
   } catch (error) {
     if (error instanceof ConnectionEndedError) {
       forgetTraining(session.userId);
-      await clearSession();
       return null;
     }
     throw error;

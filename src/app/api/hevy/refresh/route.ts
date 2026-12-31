@@ -1,19 +1,25 @@
 import { connection, NextResponse } from "next/server";
 import { getMissingOAuthConfiguration, getOAuthConfiguration } from "@/lib/hevy/config";
 import { getFreshSession } from "@/lib/hevy/fresh-session";
+import { clearSession } from "@/lib/hevy/session";
 
 /** Pages cannot set cookies, so an expired login passes through here on its way. */
 export async function GET(request: Request) {
   await connection();
   if (getMissingOAuthConfiguration().length > 0) {
-    return NextResponse.redirect(new URL("/connect", request.url));
+    return new Response(null, { status: 303, headers: { Location: "/connect" } });
   }
   const { appUrl } = getOAuthConfiguration();
   try {
-    const session = await getFreshSession();
-    return NextResponse.redirect(
-      new URL(session ? "/coach?fresh=1" : "/connect?error=ended", appUrl),
-    );
+    if (await getFreshSession()) {
+      return NextResponse.redirect(new URL("/coach?fresh=1", appUrl));
+    }
+    if (!new URL(request.url).searchParams.has("again")) {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      return NextResponse.redirect(new URL("/api/hevy/refresh?again=1", appUrl));
+    }
+    await clearSession();
+    return NextResponse.redirect(new URL("/connect?error=ended", appUrl));
   } catch (error) {
     console.error(
       "Refresh failed:",

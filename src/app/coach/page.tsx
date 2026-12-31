@@ -13,6 +13,9 @@ import { getTraining } from "@/lib/training";
 
 export const metadata: Metadata = { title: "My log" };
 
+/** Vercel's longest allowed time on the free plan, for people with years of workouts. */
+export const maxDuration = 300;
+
 const starters: Starter[] = [
   { question: "Which of my lifts have stopped going up?" },
   { question: "Which muscles do I train the least?" },
@@ -59,7 +62,8 @@ export default async function CoachPage({ searchParams }: PageProps<"/coach">) {
           Disconnect Hevy
         </button>
         <p className="mt-2 text-sm text-soft">
-          Removes your login and your log from the app right away.
+          Deletes your login right away. Any copy of your log in our server’s memory is
+          gone within 15 minutes.
         </p>
       </form>
     </PageFrame>

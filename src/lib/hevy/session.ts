@@ -12,6 +12,13 @@ const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 export interface Session extends HevyTokens {
   userId: string;
   timeZone: string;
+  /** Questions asked on one day. Every server sees it, unlike a count in memory. */
+  asked?: Asked;
+}
+
+export interface Asked {
+  day: number;
+  count: number;
 }
 
 export interface PendingLogin {

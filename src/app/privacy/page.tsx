@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Contact } from "@/components/contact";
 import { PageFrame } from "@/components/site-layout";
 
 export const metadata: Metadata = { title: "Privacy" };
@@ -52,19 +53,34 @@ export default function PrivacyPage() {
             minutes, so follow-up questions are quick.
           </li>
           <li>
-            How many questions you asked today, by user ID, in memory until the next day
-            or a restart, to limit cost.
+            How many questions you asked today, in the same cookie and by user ID in
+            memory, to limit cost.
           </li>
         </ul>
         <p>
           The conversation lives in the open page and is gone when you close or reload
-          it. Questions and answers are never logged. “Disconnect Hevy” removes your
-          login and your log right away.
+          it. Questions and answers are never logged. “Disconnect Hevy” deletes your
+          login right away. A copy of your log can stay in a server’s memory until its
+          15 minutes are up, and nobody can open it without your login.
         </p>
         <h2>What it is used for</h2>
         <p>
           Answering you, with your consent, and nothing else. It is not sold, used for
           ads, or combined with other people’s data.
+        </p>
+        <h2>Who else handles it</h2>
+        <p>
+          Vercel hosts the app, so requests pass through its servers, which can be
+          outside your country. It keeps a short log of requests, such as the time and
+          address of a page. Your log, questions and answers are never written to it.
+          Anthropic is covered above.
+        </p>
+        <h2>Your rights</h2>
+        <p>
+          We use your data only because you agreed to it when you connected, and you can
+          withdraw that at any time by disconnecting. You can also ask for a copy, a
+          correction or deletion, or complain to your local data protection authority.
+          Write to <Contact />. This app is for people aged 16 or over.
         </p>
         <h2>Cookies</h2>
         <p>

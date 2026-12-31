@@ -43,7 +43,10 @@ export default async function ConnectPage({ searchParams }: PageProps<"/connect"
         </ul>
         <p className="mt-5">
           When you ask the coach something, your question and the query results are sent
-          to Anthropic, the company behind the AI. Nothing is sent before you ask.
+          to Anthropic, the company behind the AI, which deletes them within 30 days
+          unless its safety systems flag them. Nothing is sent before you ask. Hevy also
+          sends your username and profile picture, and neither is kept. You need to be
+          16 or over.
         </p>
         {isHevyReady() ? (
           <form action="/api/hevy/authorize" className="mt-7" method="post">
