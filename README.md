@@ -40,7 +40,7 @@ Vercel's free plan is for non-commercial use, and it does not deploy a private r
 | `HEVY_CLIENT_ID`                                    | From the Hevy developer portal                                                  |
 | `HEVY_CLIENT_SECRET`                                | From the Hevy developer portal. Secret                                          |
 | `SESSION_ENCRYPTION_KEY`                            | A new key, not the one from your laptop. Secret                                 |
-| `CONTACT_EMAIL`                                     | Shown on the privacy page. Until it is set the page shows a placeholder         |
+| `CONTACT_EMAIL`                                     | Optional. Shown on the privacy page, which links to GitHub Issues without it    |
 | `ANTHROPIC_API_KEY`                                 | From the Claude Console. Secret. Without it the coach is off and the rest works |
 | `SPEND_LIMIT_CONFIRMED`                             | `true`, only after you have set a monthly spend limit in the Claude Console     |
 | `QUESTIONS_PER_PERSON_PER_DAY`, `QUESTIONS_PER_DAY` | Optional. 20 and 100 without them                                               |
